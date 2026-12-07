@@ -86,10 +86,11 @@ export default function TimeCapsuleForm({ onSubmit }: TimeCapsuleFormProps) {
 
       // Handle audio data if present
       let audioData = null;
-      if (formData.audioBlob instanceof Blob) {
+      const audioBlob = formData.audioBlob;
+      if (audioBlob instanceof Blob) {
         const audioFileData = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
-          reader.readAsDataURL(formData.audioBlob);
+          reader.readAsDataURL(audioBlob);
           reader.onload = () => resolve(reader.result as string);
           reader.onerror = error => reject(error);
         });
@@ -118,6 +119,8 @@ export default function TimeCapsuleForm({ onSubmit }: TimeCapsuleFormProps) {
         files: [],
         location: '',
       });
+      setSelectedDate('');
+      setSelectedTime('');
       setAudioURL(null);
     } catch (error) {
       console.error('Failed to create time capsule:', error);
@@ -135,6 +138,9 @@ export default function TimeCapsuleForm({ onSubmit }: TimeCapsuleFormProps) {
       files: [],
       location: '',
     });
+    setSelectedDate('');
+    setSelectedTime('');
+    setAudioURL(null);
   };
 
   const generateAICaption = async () => {
@@ -169,11 +175,14 @@ export default function TimeCapsuleForm({ onSubmit }: TimeCapsuleFormProps) {
         body: JSON.stringify({ images: filesData }),
       });
 
-      const { caption } = await response.json();
-      
+      const data = await response.json();
+      if (!response.ok || !data.caption) {
+        throw new Error(data.error || 'Failed to generate caption');
+      }
+
       setFormData(prev => ({
         ...prev,
-        caption: caption
+        caption: data.caption
       }));
     } catch (error) {
       console.error('Failed to generate caption:', error);
@@ -218,11 +227,14 @@ export default function TimeCapsuleForm({ onSubmit }: TimeCapsuleFormProps) {
         }),
       });
 
-      const { description } = await response.json();
-      
+      const data = await response.json();
+      if (!response.ok || !data.description) {
+        throw new Error(data.error || 'Failed to generate description');
+      }
+
       setFormData(prev => ({
         ...prev,
-        description: description
+        description: data.description
       }));
     } catch (error) {
       console.error('Failed to generate description:', error);

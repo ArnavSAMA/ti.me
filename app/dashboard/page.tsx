@@ -112,7 +112,9 @@ const DashboardPage = () => {
             />
           </div>
           <h1 className="text-5xl font-bold bg-gradient-to-r from-purple-200 via-blue-200 to-white bg-clip-text text-transparent">
-            {user?.firstName?.charAt(0).toUpperCase() + user?.firstName?.slice(1).toLowerCase()}!
+            {user?.firstName
+              ? `${user.firstName.charAt(0).toUpperCase()}${user.firstName.slice(1).toLowerCase()}`
+              : user?.username || 'there'}!
           </h1>
         </div>
         

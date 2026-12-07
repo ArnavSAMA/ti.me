@@ -1,30 +1,32 @@
 import clientPromise from '@/app/lib/mongodb';
+import { ObjectId } from 'mongodb';
 import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
   try {
     const { groupID, userId } = await request.json();
-    console.log('Received request:', { groupID, userId });
+
+    if (!groupID || !userId) {
+      return NextResponse.json({ error: 'groupID and userId are required' }, { status: 400 });
+    }
 
     const client = await clientPromise;
-    const db = client.db("timecapsules");
+    const db = client.db('timeCapsuleDB');
 
-    // Find group using groupID directly instead of converting to ObjectId
-    const group = await db.collection('groups').findOne({
-      groupID: groupID  // Use groupID string directly
-    });
-    console.log('Found group:', group);
+    const query = ObjectId.isValid(groupID)
+      ? { $or: [{ groupID }, { _id: new ObjectId(groupID) }] }
+      : { groupID };
+
+    const group = await db.collection('groups').findOne(query);
 
     if (!group) {
       return NextResponse.json({ error: 'Group not found' }, { status: 404 });
     }
 
-    // Update using groupID
     const result = await db.collection('groups').updateOne(
-      { groupID: groupID },  // Use groupID string directly
+      { _id: group._id },
       { $addToSet: { members: userId } }
     );
-    console.log('Update result:', result);
 
     if (result.modifiedCount === 0) {
       return NextResponse.json({ error: 'User already added' }, { status: 400 });
@@ -35,4 +37,4 @@ export async function POST(request: Request) {
     console.error('Server error:', error);
     return NextResponse.json({ error: 'Failed to share group' }, { status: 500 });
   }
-} 
+}

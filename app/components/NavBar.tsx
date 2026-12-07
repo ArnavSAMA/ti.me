@@ -1,6 +1,6 @@
 'use client';
 
-import { useUser, UserButton, SignInButton, SignedIn, SignedOut } from '@clerk/nextjs';
+import { useUser, UserButton, SignInButton, Show } from '@clerk/nextjs';
 import Link from 'next/link';
 import { useState } from 'react';
 
@@ -36,18 +36,18 @@ const NavBar = () => {
       </div>
       
       <div className="flex items-center gap-4">
-        <SignedIn>
+        <Show when="signed-in">
           <button
             onClick={handleShare}
             className="bg-white/10 hover:bg-white/20 text-white font-medium px-4 py-2 rounded-lg flex items-center gap-2"
           >
             {copied ? 'Copied!' : 'Share'}
           </button>
-          <UserButton afterSignOutUrl="/"/>
-        </SignedIn>
-        <SignedOut>
+          <UserButton />
+        </Show>
+        <Show when="signed-out">
           <SignInButton mode="modal"/>
-        </SignedOut>
+        </Show>
       </div>
     </nav>
   );

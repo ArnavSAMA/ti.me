@@ -70,7 +70,7 @@ const GroupCard: React.FC<GroupCardProps> = ({ group }) => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          groupID: group._id,  // Using _id since that's what's in MongoDB
+          groupID: group.groupID || group._id,
           userId: user?.id
         }),
       });

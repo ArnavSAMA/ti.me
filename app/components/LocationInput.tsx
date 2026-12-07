@@ -59,6 +59,7 @@ export default function LocationInput({ value, onChange }: LocationInputProps) {
   return (
     <div className="inline-flex items-center relative">
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
         className="cursor-pointer p-3 hover:bg-zinc-800 rounded-xl"
       >

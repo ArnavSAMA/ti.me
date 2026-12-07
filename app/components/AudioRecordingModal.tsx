@@ -1,6 +1,7 @@
 'use client';
-import { useEffect, useRef } from 'react';
-import Lottie from 'react-lottie-player';
+import dynamic from 'next/dynamic';
+
+const Lottie = dynamic(() => import('react-lottie-player'), { ssr: false });
 
 const audioWaveAnimation = {
   v: "5.5.7",
@@ -46,21 +47,12 @@ interface AudioRecordingModalProps {
 }
 
 export default function AudioRecordingModal({ onStop, onCancel }: AudioRecordingModalProps) {
-  const lottieRef = useRef<any>(null);
-
-  useEffect(() => {
-    if (lottieRef.current) {
-      lottieRef.current.play();
-    }
-  }, []);
-
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
       <div className="bg-gray-800 p-8 rounded-xl shadow-xl">
         <div className="text-center">
           <div className="w-[200px] h-[200px]">
             <Lottie
-              ref={lottieRef}
               loop
               play
               animationData={audioWaveAnimation}

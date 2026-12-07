@@ -1,16 +1,18 @@
 'use client';
 
 import { useUser } from '@clerk/nextjs';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
-export default function JoinGroupPage({ params }: { params: { groupID: string } }) {
+export default function JoinGroupPage() {
+  const params = useParams();
+  const groupId = params?.groupId as string;
   const { user } = useUser();
   const router = useRouter();
 
   useEffect(() => {
     const joinGroup = async () => {
-      if (!user) return;
+      if (!user || !groupId) return;
 
       try {
         const response = await fetch('/api/groups/share', {
@@ -19,7 +21,7 @@ export default function JoinGroupPage({ params }: { params: { groupID: string } 
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            groupID: params.groupID,
+            groupID: groupId,
             userId: user.id
           }),
         });
@@ -29,7 +31,7 @@ export default function JoinGroupPage({ params }: { params: { groupID: string } 
         }
 
         // Redirect to the group page after successful join
-        router.push(`/groups/${params.groupID}`);
+        router.push(`/groups/${groupId}`);
       } catch (error) {
         console.error('Error joining group:', error);
         router.push('/groups'); // Redirect to groups page on error
@@ -37,7 +39,7 @@ export default function JoinGroupPage({ params }: { params: { groupID: string } 
     };
 
     joinGroup();
-  }, [user, params.groupID, router]);
+  }, [user, groupId, router]);
 
   return (
     <div className="flex items-center justify-center min-h-screen">

@@ -5,9 +5,10 @@ import { auth } from '@clerk/nextjs/server';
 
 export async function POST(
   request: Request,
-  { params }: { params: { groupId: string } }
+  { params }: { params: Promise<{ groupId: string }> }
 ) {
   try {
+    const { groupId } = await params;
     const { userId } = await auth();
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -16,8 +17,12 @@ export async function POST(
     const client = await clientPromise;
     const db = client.db("timeCapsuleDB");
 
+    const query = ObjectId.isValid(groupId)
+      ? { $or: [{ groupID: groupId }, { _id: new ObjectId(groupId) }] }
+      : { groupID: groupId };
+
     const result = await db.collection('groups').updateOne(
-      { _id: new ObjectId(params.groupId) },
+      query,
       { $addToSet: { members: userId } }
     );
 

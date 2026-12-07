@@ -2,11 +2,15 @@
 import { useEffect, useState, useRef } from 'react';
 import { TimeCapsuleData } from '@/app/types';
 import { useUser } from '@clerk/nextjs';
-import { useRouter } from 'next/navigation';
-import Lottie from 'react-lottie-player';
+import { useParams, useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
 import loadingAnimation from '@/public/animations/loading.json';
 
-export default function CapsulePage({ params }: { params: { id: string } }) {
+const Lottie = dynamic(() => import('react-lottie-player'), { ssr: false });
+
+export default function CapsulePage() {
+  const params = useParams();
+  const id = params?.id as string;
   const [capsule, setCapsule] = useState<TimeCapsuleData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const { user, isLoaded } = useUser();
@@ -16,8 +20,9 @@ export default function CapsulePage({ params }: { params: { id: string } }) {
 
   useEffect(() => {
     const fetchCapsule = async () => {
+      if (!id) return;
       try {
-        const response = await fetch(`/api/timeCapsules/${params.id}`);
+        const response = await fetch(`/api/timeCapsules/${id}`);
         const data = await response.json();
         if (data.capsule) {
           setCapsule(data.capsule);
@@ -30,7 +35,7 @@ export default function CapsulePage({ params }: { params: { id: string } }) {
     };
 
     fetchCapsule();
-  }, [params.id]);
+  }, [id]);
 
   const handlePlayPause = async () => {
     if (audioRef.current) {

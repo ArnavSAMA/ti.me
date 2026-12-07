@@ -1,22 +1,29 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { NextResponse } from 'next/server';
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
-
 export async function POST(req: Request) {
   try {
+    if (!process.env.GEMINI_API_KEY) {
+      return NextResponse.json(
+        { error: 'GEMINI_API_KEY is not configured' },
+        { status: 500 }
+      );
+    }
+
+    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
     const { images } = await req.json();
     
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash-exp" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
     // Convert all images to the format Gemini expects
     const imageParts = images.map((base64Image: string) => {
       try {
-        const base64Data = base64Image.split(',')[1];
+        const [header, base64Data] = base64Image.split(',');
+        const mimeMatch = header?.match(/data:(.*?);base64/);
         return {
           inlineData: {
             data: base64Data,
-            mimeType: "image/jpeg"
+            mimeType: mimeMatch?.[1] || "image/jpeg"
           }
         };
       } catch (error) {

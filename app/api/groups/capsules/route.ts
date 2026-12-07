@@ -1,11 +1,16 @@
 import { NextResponse } from 'next/server';
-import clientPromise from '@/lib/mongodb';
-import { ObjectId } from 'mongodb';
+import clientPromise from '@/app/lib/mongodb';
+import { auth } from '@clerk/nextjs/server';
 
 export async function POST(req: Request) {
   try {
-    const { groupId, description, caption, files, endTime, userId, location } = await req.json();
-    
+    const { userId: authUserId } = await auth();
+    const { groupId, description, caption, files, audioFile, endTime, userId, location } = await req.json();
+    const resolvedUserId = userId || authUserId;
+
+    if (!resolvedUserId) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
 
     if (!groupId) {
       return NextResponse.json({ success: false, error: 'Group ID is required' }, { status: 400 });
@@ -19,9 +24,10 @@ export async function POST(req: Request) {
       groupId,
       description,
       caption,
-      files,
+      files: files || [],
+      audioFile: audioFile || null,
       endTime,
-      userId,
+      userId: resolvedUserId,
       location,
       createdAt: new Date().toISOString()
     });

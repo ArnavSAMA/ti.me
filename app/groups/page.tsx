@@ -5,8 +5,10 @@ import GroupCard from '../components/GroupCard';
 import { useUser } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import Lottie from 'react-lottie-player';
+import dynamic from 'next/dynamic';
 import loadingAnimation from '@/public/animations/loading.json';
+
+const Lottie = dynamic(() => import('react-lottie-player'), { ssr: false });
 
 interface Group {
   _id: string;

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { writeFile } from 'fs/promises';
+import { mkdir, writeFile } from 'fs/promises';
 import path from 'path';
 
 export async function POST(req: Request) {
@@ -18,8 +18,10 @@ export async function POST(req: Request) {
     const buffer = Buffer.from(bytes);
 
     // Save to local storage (use S3 or similar in production)
-    const filename = `${Date.now()}-${file.name}`;
-    const filepath = path.join(process.cwd(), 'public', 'uploads', filename);
+    const uploadDir = path.join(process.cwd(), 'public', 'uploads');
+    await mkdir(uploadDir, { recursive: true });
+    const filename = `${Date.now()}-${path.basename(file.name)}`;
+    const filepath = path.join(uploadDir, filename);
     await writeFile(filepath, buffer);
 
     const fileUrl = `/uploads/${filename}`;
